@@ -6,8 +6,10 @@ import 'dart:math';
 enum Direction { up, down, left, right }
 
 class Pong extends StatefulWidget {
+  const Pong({super.key});
+
   @override
-  _PongState createState() => _PongState();
+  State<Pong> createState() => _PongState();
 }
 
 class _PongState extends State<Pong> with SingleTickerProviderStateMixin {
@@ -16,11 +18,11 @@ class _PongState extends State<Pong> with SingleTickerProviderStateMixin {
   Direction vDir = Direction.down;
   Direction hDir = Direction.right;
 
-  Animation<double> animation;
-  AnimationController controller;
+  late Animation<double> animation;
+  late AnimationController controller;
 
-  double width;
-  double height;
+  double width = 0;
+  double height = 0;
   double posX = 0;
   double posY = 0;
 
@@ -50,8 +52,8 @@ class _PongState extends State<Pong> with SingleTickerProviderStateMixin {
             title: Text('Game Over'),
             content: Text('Would you like to play again?'),
             actions: <Widget>[
-              FlatButton(
-                child: Text('Yes'),
+              TextButton(
+                child: const Text('Yes'),
                 onPressed: () {
                   setState(() {
                     posX = 0;
@@ -62,11 +64,10 @@ class _PongState extends State<Pong> with SingleTickerProviderStateMixin {
                   controller.repeat();
                 },
               ),
-              FlatButton(
-                child: Text('No'),
+              TextButton(
+                child: const Text('No'),
                 onPressed: () {
                   Navigator.of(context).pop();
-                  dispose();
                 },
               )
             ],
@@ -167,7 +168,7 @@ class _PongState extends State<Pong> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  void safeSetState(Function function) {
+  void safeSetState(VoidCallback function) {
     // we call the dispose() method on an object, the object is no longer usable.
     // Any subsequent call will raise an error. To prevent getting errors in our app,
     // we can create a method that, prior to calling the setState() method,

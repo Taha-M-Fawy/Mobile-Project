@@ -4,7 +4,7 @@ class Bat extends StatelessWidget {
   final double width;
   final double height;
 
-  Bat(this.width, this.height);
+  const Bat(this.width, this.height, {super.key});
 
   @override
   Widget build(BuildContext context) {
