@@ -1,0 +1,10 @@
+{
+  "description": "A dark-mode arcade paddle-bounce game for solo and head-to-head play, with live scores, a personal high score, and match history.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
