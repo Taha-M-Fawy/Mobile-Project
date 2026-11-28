@@ -5,17 +5,23 @@ import '../theme/app_theme.dart';
 import '../widgets/arcade_button.dart';
 import '../widgets/arena_emblem.dart';
 
+typedef OnPlayCallback = void Function(GameMode mode, {AiDifficulty? difficulty});
+
 class HomeScreen extends StatelessWidget {
   final int bestScore;
   final bool soundEnabled;
+  final AiDifficulty aiDifficulty;
+  final ValueChanged<AiDifficulty> onDifficultyChanged;
   final VoidCallback onToggleSound;
   final VoidCallback onOpenHistory;
-  final ValueChanged<GameMode> onPlay;
+  final OnPlayCallback onPlay;
 
   const HomeScreen({
     super.key,
     required this.bestScore,
     required this.soundEnabled,
+    this.aiDifficulty = AiDifficulty.medium,
+    required this.onDifficultyChanged,
     required this.onToggleSound,
     required this.onOpenHistory,
     required this.onPlay,
@@ -76,21 +82,36 @@ class HomeScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             children: [
-                              const SizedBox(height: 9),
+                              const SizedBox(height: 8),
                               const ArenaEmblem(),
-                              const SizedBox(height: 19),
+                              const SizedBox(height: 16),
                               const _TitleBlock(),
-                              const SizedBox(height: 37),
+                              const SizedBox(height: 28),
                               ArcadeButton(
                                 mode: GameMode.solo,
                                 onPressed: () => onPlay(GameMode.solo),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               ArcadeButton(
                                 mode: GameMode.duo,
                                 onPressed: () => onPlay(GameMode.duo),
                               ),
-                              const SizedBox(height: 25),
+                              const SizedBox(height: 12),
+                              ArcadeButton(
+                                mode: GameMode.vsAi,
+                                subtitle:
+                                    'VS Smart Bot · ${aiDifficulty.label}',
+                                onPressed: () => onPlay(
+                                  GameMode.vsAi,
+                                  difficulty: aiDifficulty,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              _AiDifficultySelector(
+                                selected: aiDifficulty,
+                                onChanged: onDifficultyChanged,
+                              ),
+                              const SizedBox(height: 20),
                               _StatsCard(
                                 bestScore: bestScore,
                                 onOpenHistory: onOpenHistory,
@@ -105,6 +126,78 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AiDifficultySelector extends StatelessWidget {
+  final AiDifficulty selected;
+  final ValueChanged<AiDifficulty> onChanged;
+
+  const _AiDifficultySelector({
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 38,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0x990E1322),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF222B42)),
+      ),
+      child: Row(
+        children: [
+          _buildItem(AiDifficulty.easy, 'EASY'),
+          const SizedBox(width: 4),
+          _buildItem(AiDifficulty.medium, 'MEDIUM'),
+          const SizedBox(width: 4),
+          _buildItem(AiDifficulty.hard, 'HARD'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildItem(AiDifficulty difficulty, String label) {
+    final bool isSelected = selected == difficulty;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(difficulty),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected ? const Color(0x33A855F7) : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(
+              color: isSelected ? AppColors.purple : Colors.transparent,
+              width: 1,
+            ),
+            boxShadow: isSelected
+                ? const [
+                    BoxShadow(
+                      color: Color(0x33A855F7),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: AppTheme.display(
+              fontSize: 9,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              color: isSelected ? Colors.white : AppColors.muted,
+              letterSpacing: 1.2,
             ),
           ),
         ),

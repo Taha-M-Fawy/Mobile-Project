@@ -189,6 +189,7 @@ class _MatchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDuo = match.mode == GameMode.duo;
+    final bool isAi = match.mode == GameMode.vsAi;
     return Container(
       constraints: const BoxConstraints(minHeight: 82),
       decoration: const BoxDecoration(
@@ -212,7 +213,7 @@ class _MatchRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  match.mode.label,
+                  match.displayModeLabel,
                   style: AppTheme.sans(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -221,7 +222,7 @@ class _MatchRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  match.date,
+                  match.metadataSubtitle,
                   style: AppTheme.sans(
                     fontSize: 9,
                     color: AppColors.muted,
@@ -230,15 +231,95 @@ class _MatchRow extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            match.score,
-            style: AppTheme.display(
-              fontSize: isDuo ? 20 : 25,
-              fontWeight: FontWeight.w700,
-              color: isDuo ? AppColors.blue : AppColors.red,
-            ),
-          ),
+          _buildScoreWidget(isDuo, isAi),
         ],
+      ),
+    );
+  }
+
+  Widget _buildScoreWidget(bool isDuo, bool isAi) {
+    if (isDuo && match.score.contains('–')) {
+      final parts = match.score.split('–');
+      return RichText(
+        text: TextSpan(
+          style: AppTheme.display(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+          children: [
+            TextSpan(
+              text: parts[0],
+              style: const TextStyle(
+                color: AppColors.red,
+                shadows: [
+                  Shadow(color: AppColors.red, blurRadius: 10),
+                ],
+              ),
+            ),
+            const TextSpan(
+              text: ' – ',
+              style: TextStyle(
+                color: Color(0xFF8E98B3),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            TextSpan(
+              text: parts.length > 1 ? parts[1] : '',
+              style: const TextStyle(
+                color: AppColors.blue,
+                shadows: [
+                  Shadow(color: AppColors.blue, blurRadius: 10),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (isAi && match.score.contains('–')) {
+      final parts = match.score.split('–');
+      return RichText(
+        text: TextSpan(
+          style: AppTheme.display(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+          children: [
+            TextSpan(
+              text: parts[0],
+              style: const TextStyle(
+                color: AppColors.purple,
+                shadows: [
+                  Shadow(color: AppColors.purple, blurRadius: 10),
+                ],
+              ),
+            ),
+            const TextSpan(
+              text: ' – ',
+              style: TextStyle(
+                color: Color(0xFF8E98B3),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            TextSpan(
+              text: parts.length > 1 ? parts[1] : '',
+              style: const TextStyle(
+                color: AppColors.blue,
+                shadows: [
+                  Shadow(color: AppColors.blue, blurRadius: 10),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Text(
+      match.score,
+      style: AppTheme.display(
+        fontSize: isDuo || isAi ? 20 : 25,
+        fontWeight: FontWeight.w700,
+        color: isDuo ? AppColors.blue : (isAi ? AppColors.purple : AppColors.red),
       ),
     );
   }

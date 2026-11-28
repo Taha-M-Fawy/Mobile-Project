@@ -16,6 +16,11 @@ class AppColors {
   static const Color blue = Color(0xFF2E9BFF);
   static const Color blueTop = Color(0xFF42A5FF);
   static const Color blueShadow = Color(0xFF165EAB);
+  static const Color purple = Color(0xFFA855F7);
+  static const Color purpleTop = Color(0xFFC084FC);
+  static const Color purpleShadow = Color(0xFF7E22CE);
+  static const Color purpleGlow = Color(0x33A855F7);
+  static const Color amber = Color(0xFFFFB800);
   static const Color text = Color(0xFFF5F7FC);
   static const Color muted = Color(0xFF8E98B3);
   static const Color dimmed = Color(0xFF566079);

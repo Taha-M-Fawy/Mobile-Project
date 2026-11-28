@@ -1,0 +1,12 @@
+{
+  "appId": "com.example.simplepong",
+  "appName": "Duel Bounce",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

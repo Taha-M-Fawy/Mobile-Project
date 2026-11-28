@@ -3,15 +3,21 @@ import 'package:flutter/material.dart';
 import '../models/match_record.dart';
 import '../theme/app_theme.dart';
 
-/// 3D-beveled arcade mode button (`PLAY SOLO` / `PLAY DUO`).
+/// 3D-beveled arcade mode button (`PLAY SOLO` / `PLAY DUO` / `PLAY VS AI`).
 class ArcadeButton extends StatefulWidget {
   final GameMode mode;
   final VoidCallback onPressed;
+  final String? title;
+  final String? subtitle;
+  final IconData? icon;
 
   const ArcadeButton({
     super.key,
     required this.mode,
     required this.onPressed,
+    this.title,
+    this.subtitle,
+    this.icon,
   });
 
   @override
@@ -23,12 +29,36 @@ class _ArcadeButtonState extends State<ArcadeButton> {
 
   @override
   Widget build(BuildContext context) {
-    final bool solo = widget.mode == GameMode.solo;
-    final Color topColor = solo ? AppColors.redTop : AppColors.blueTop;
-    final Color bottomColor = solo ? AppColors.red : AppColors.blue;
-    final Color lipColor = solo ? AppColors.redShadow : AppColors.blueShadow;
-    final Color glowColor =
-        solo ? const Color(0x22FF3B5C) : const Color(0x222E9BFF);
+    final bool isSolo = widget.mode == GameMode.solo;
+    final bool isDuo = widget.mode == GameMode.duo;
+
+    final Color topColor = isSolo
+        ? AppColors.redTop
+        : (isDuo ? AppColors.blueTop : AppColors.purpleTop);
+    final Color bottomColor = isSolo
+        ? AppColors.red
+        : (isDuo ? AppColors.blue : AppColors.purple);
+    final Color lipColor = isSolo
+        ? AppColors.redShadow
+        : (isDuo ? AppColors.blueShadow : AppColors.purpleShadow);
+    final Color glowColor = isSolo
+        ? const Color(0x22FF3B5C)
+        : (isDuo ? const Color(0x222E9BFF) : const Color(0x28A855F7));
+
+    final String displayTitle = widget.title ??
+        (isSolo
+            ? 'PLAY SOLO'
+            : (isDuo ? 'PLAY DUO' : 'PLAY VS AI'));
+
+    final String displaySubtitle = widget.subtitle ??
+        (isSolo
+            ? 'Endless high-score run'
+            : (isDuo ? '2P local split-screen' : 'Single-player vs bot'));
+
+    final IconData displayIcon = widget.icon ??
+        (isSolo
+            ? Icons.play_arrow_rounded
+            : (isDuo ? Icons.group_rounded : Icons.smart_toy_rounded));
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -71,7 +101,7 @@ class _ArcadeButtonState extends State<ArcadeButton> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  solo ? 'PLAY SOLO' : 'PLAY DUO',
+                  displayTitle,
                   style: AppTheme.display(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -81,7 +111,7 @@ class _ArcadeButtonState extends State<ArcadeButton> {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  solo ? 'Endless high-score run' : '2P local split-screen',
+                  displaySubtitle,
                   style: AppTheme.sans(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
@@ -99,7 +129,7 @@ class _ArcadeButtonState extends State<ArcadeButton> {
                 border: Border.all(color: const Color(0x26FFFFFF), width: 0.8),
               ),
               child: Icon(
-                solo ? Icons.play_arrow_rounded : Icons.group_rounded,
+                displayIcon,
                 color: Colors.white,
                 size: 24,
               ),
