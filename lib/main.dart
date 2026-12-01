@@ -7,7 +7,7 @@ import 'screens/home_screen.dart';
 import 'services/match_storage_service.dart';
 import 'theme/app_theme.dart';
 
-enum _AppRoute { home, solo, duo, vsAi, history }
+enum _Screen { home, game, history }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,11 +25,12 @@ class DuelBounceApp extends StatefulWidget {
 }
 
 class _DuelBounceAppState extends State<DuelBounceApp> {
-  _AppRoute _route = _AppRoute.home;
+  _Screen _screen = _Screen.home;
+  GameMode _activeMode = GameMode.solo;
+  AiDifficulty _aiDifficulty = AiDifficulty.medium;
   late List<MatchRecord> _matches;
   late int _bestScore;
   late bool _soundEnabled;
-  AiDifficulty _aiDifficulty = AiDifficulty.medium;
 
   @override
   void initState() {
@@ -67,6 +68,14 @@ class _DuelBounceAppState extends State<DuelBounceApp> {
     });
   }
 
+  void _startGame(GameMode mode, {AiDifficulty? difficulty}) {
+    setState(() {
+      if (difficulty != null) _aiDifficulty = difficulty;
+      _activeMode = mode;
+      _screen = _Screen.game;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -75,42 +84,31 @@ class _DuelBounceAppState extends State<DuelBounceApp> {
       theme: AppTheme.darkTheme,
       home: Scaffold(
         backgroundColor: AppColors.bg,
-        body: switch (_route) {
-          _AppRoute.home => HomeScreen(
+        body: switch (_screen) {
+          _Screen.home => HomeScreen(
               bestScore: _bestScore,
               soundEnabled: _soundEnabled,
               aiDifficulty: _aiDifficulty,
-              onDifficultyChanged: (diff) => setState(() => _aiDifficulty = diff),
+              onDifficultyChanged: (diff) =>
+                  setState(() => _aiDifficulty = diff),
               onToggleSound: _toggleSound,
-              onOpenHistory: () => setState(() => _route = _AppRoute.history),
-              onPlay: (mode, {difficulty}) => setState(() {
-                if (difficulty != null) _aiDifficulty = difficulty;
-                _route = switch (mode) {
-                  GameMode.solo => _AppRoute.solo,
-                  GameMode.duo => _AppRoute.duo,
-                  GameMode.vsAi => _AppRoute.vsAi,
-                };
-              }),
+              onOpenHistory: () => setState(() => _screen = _Screen.history),
+              onPlay: _startGame,
             ),
-          _AppRoute.solo || _AppRoute.duo || _AppRoute.vsAi => GameScreen(
-              mode: switch (_route) {
-                _AppRoute.solo => GameMode.solo,
-                _AppRoute.duo => GameMode.duo,
-                _AppRoute.vsAi => GameMode.vsAi,
-                _ => GameMode.solo,
-              },
+          _Screen.game => GameScreen(
+              mode: _activeMode,
               aiDifficulty: _aiDifficulty,
               soundEnabled: _soundEnabled,
               onToggleSound: _toggleSound,
               onExit: () => setState(() {
                 _bestScore = widget.storage.loadBestScore();
-                _route = _AppRoute.home;
+                _screen = _Screen.home;
               }),
               onComplete: _recordMatch,
             ),
-          _AppRoute.history => HistoryScreen(
+          _Screen.history => HistoryScreen(
               matches: _matches,
-              onBack: () => setState(() => _route = _AppRoute.home),
+              onBack: () => setState(() => _screen = _Screen.home),
               onClearHistory: _clearHistory,
             ),
         },
