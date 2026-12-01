@@ -10,7 +10,7 @@ enum GameMode {
       };
 
   static GameMode fromString(String? value) {
-    final lower = value?.toLowerCase() ?? '';
+    final lower = (value ?? '').toLowerCase();
     if (lower.contains('ai') || lower.contains('bot')) return GameMode.vsAi;
     if (lower.contains('duo')) return GameMode.duo;
     return GameMode.solo;
@@ -28,13 +28,11 @@ enum AiDifficulty {
         AiDifficulty.hard => 'Hard',
       };
 
-  static AiDifficulty fromString(String? value) {
-    return switch (value?.toLowerCase()) {
-      'easy' => AiDifficulty.easy,
-      'hard' => AiDifficulty.hard,
-      _ => AiDifficulty.medium,
-    };
-  }
+  static AiDifficulty fromString(String? value) => switch (value?.toLowerCase()) {
+        'easy' => AiDifficulty.easy,
+        'hard' => AiDifficulty.hard,
+        _ => AiDifficulty.medium,
+      };
 }
 
 class MatchRecord {
@@ -63,99 +61,71 @@ class MatchRecord {
       return customModeLabel!;
     }
     if (mode == GameMode.vsAi) {
-      final String diff = (difficulty ?? AiDifficulty.medium).label;
-      return 'VS AI • $diff';
+      return 'VS AI • ${(difficulty ?? AiDifficulty.medium).label}';
     }
     return mode.label;
   }
 
-  String get metadataSubtitle {
-    final List<String> parts = [date];
-    if (duration != null && duration!.isNotEmpty) {
-      parts.add(duration!);
-    }
-    if (maxRally != null && maxRally! > 0) {
-      parts.add('$maxRally RALLY');
-    }
-    return parts.join(' · ');
-  }
+  String get metadataSubtitle => [
+        date,
+        if (duration != null && duration!.isNotEmpty) duration!,
+        if (maxRally != null && maxRally! > 0) '$maxRally RALLY',
+      ].join(' · ');
 
   int? get soloNumericScore =>
       mode == GameMode.solo ? int.tryParse(score) : null;
 
+  static int? _parseInt(Object? value) =>
+      value is int ? value : int.tryParse(value?.toString() ?? '');
+
   factory MatchRecord.fromJson(Map<String, Object?> json) {
-    final String rawMode = (json['mode'] ?? 'Solo').toString();
-    final GameMode parsedMode = GameMode.fromString(rawMode);
-    AiDifficulty? parsedDiff;
+    final rawMode = (json['mode'] ?? 'Solo').toString();
+    final mode = GameMode.fromString(rawMode);
+
+    AiDifficulty? difficulty;
     if (json['difficulty'] != null) {
-      parsedDiff = AiDifficulty.fromString(json['difficulty'] as String?);
-    } else if (rawMode.contains('Easy')) {
-      parsedDiff = AiDifficulty.easy;
-    } else if (rawMode.contains('Hard')) {
-      parsedDiff = AiDifficulty.hard;
-    } else if (rawMode.contains('Medium')) {
-      parsedDiff = AiDifficulty.medium;
-    } else if (parsedMode == GameMode.vsAi) {
-      parsedDiff = AiDifficulty.medium;
+      difficulty = AiDifficulty.fromString(json['difficulty'] as String?);
+    } else if (mode == GameMode.vsAi) {
+      difficulty = AiDifficulty.fromString(
+        rawMode.contains('Easy')
+            ? 'easy'
+            : (rawMode.contains('Hard') ? 'hard' : 'medium'),
+      );
     }
 
-    final int? parsedTimestamp = json['timestamp'] is int
-        ? json['timestamp'] as int
-        : (json['timestamp'] != null
-            ? int.tryParse(json['timestamp'].toString())
-            : null);
-
-    final int? parsedMaxRally = json['maxRally'] is int
-        ? json['maxRally'] as int
-        : (json['maxRally'] != null
-            ? int.tryParse(json['maxRally'].toString())
-            : null);
-
     return MatchRecord(
-      mode: parsedMode,
+      mode: mode,
       score: (json['score'] ?? '0').toString(),
       date: (json['date'] ?? '').toString(),
-      difficulty: parsedDiff,
+      difficulty: difficulty,
       customModeLabel: rawMode.contains('•') ? rawMode : null,
       duration: json['duration'] as String?,
-      maxRally: parsedMaxRally,
-      timestamp: parsedTimestamp,
+      maxRally: _parseInt(json['maxRally']),
+      timestamp: _parseInt(json['timestamp']),
     );
   }
 
-  Map<String, Object?> toJson() {
-    return {
-      'mode': displayModeLabel,
-      'score': score,
-      'date': date,
-      if (difficulty != null) 'difficulty': difficulty!.label,
-      if (duration != null) 'duration': duration,
-      if (maxRally != null) 'maxRally': maxRally,
-      if (timestamp != null) 'timestamp': timestamp,
-    };
-  }
+  Map<String, Object?> toJson() => {
+        'mode': displayModeLabel,
+        'score': score,
+        'date': date,
+        if (difficulty != null) 'difficulty': difficulty!.label,
+        if (duration != null) 'duration': duration,
+        if (maxRally != null) 'maxRally': maxRally,
+        if (timestamp != null) 'timestamp': timestamp,
+      };
 
   static String formatShortDate(DateTime dateTime) {
-    const List<String> months = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
+    const months = [
+      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
     ];
     return '${months[dateTime.month - 1]} ${dateTime.day}';
   }
 
   static String formatDuration(Duration duration) {
-    final int minutes = duration.inMinutes;
-    final int seconds = duration.inSeconds % 60;
-    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+    final minutes = duration.inMinutes.toString().padLeft(2, '0');
+    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
   }
 }

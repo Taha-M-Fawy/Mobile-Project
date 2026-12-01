@@ -4,25 +4,22 @@ import '../models/match_record.dart';
 import '../theme/app_theme.dart';
 import '../widgets/arcade_button.dart';
 
-typedef OnPlayCallback = void Function(GameMode mode, {AiDifficulty? difficulty});
+typedef OnPlayCallback = void Function(GameMode mode,
+    {AiDifficulty? difficulty});
 
 /// Minimal home screen with mode selection, AI difficulty, best score, and utility actions.
 class HomeScreen extends StatelessWidget {
   final int bestScore;
-  final bool soundEnabled;
   final AiDifficulty aiDifficulty;
   final ValueChanged<AiDifficulty> onDifficultyChanged;
-  final VoidCallback onToggleSound;
   final VoidCallback onOpenHistory;
   final OnPlayCallback onPlay;
 
   const HomeScreen({
     super.key,
     required this.bestScore,
-    required this.soundEnabled,
     this.aiDifficulty = AiDifficulty.medium,
     required this.onDifficultyChanged,
-    required this.onToggleSound,
     required this.onOpenHistory,
     required this.onPlay,
   });
@@ -40,14 +37,6 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    ArenaIconButton(
-                      icon: soundEnabled
-                          ? Icons.volume_up_rounded
-                          : Icons.volume_off_rounded,
-                      tooltip: 'Toggle sound',
-                      onPressed: onToggleSound,
-                    ),
-                    const SizedBox(width: 8),
                     ArenaIconButton(
                       icon: Icons.emoji_events_outlined,
                       tooltip: 'Open match history',
@@ -153,9 +142,7 @@ class _DifficultySelector extends StatelessWidget {
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.purpleGlow
-                      : Colors.transparent,
+                  color: isSelected ? AppColors.purpleGlow : Colors.transparent,
                   borderRadius: BorderRadius.circular(7),
                   border: Border.all(
                     color: isSelected ? AppColors.purple : Colors.transparent,

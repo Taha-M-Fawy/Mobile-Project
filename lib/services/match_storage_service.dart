@@ -8,7 +8,6 @@ import '../models/match_record.dart';
 class MatchStorageService {
   static const String _matchesKey = 'duel_bounce_matches';
   static const String _bestScoreKey = 'duel_bounce_best_score';
-  static const String _soundEnabledKey = 'duel_bounce_sound';
   static const int maxStoredMatches = 20;
 
   final SharedPreferences _prefs;
@@ -97,12 +96,6 @@ class MatchStorageService {
       await _prefs.setInt(_bestScoreKey, soloScore);
     }
     return capped;
-  }
-
-  bool loadSoundEnabled() => _prefs.getBool(_soundEnabledKey) ?? true;
-
-  Future<void> setSoundEnabled(bool enabled) async {
-    await _prefs.setBool(_soundEnabledKey, enabled);
   }
 
   Future<void> clearHistory() async {

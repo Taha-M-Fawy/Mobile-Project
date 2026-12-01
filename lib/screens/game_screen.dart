@@ -33,8 +33,6 @@ class _ImpactParticle {
 class GameScreen extends StatefulWidget {
   final GameMode mode;
   final AiDifficulty aiDifficulty;
-  final bool soundEnabled;
-  final VoidCallback? onToggleSound;
   final VoidCallback onExit;
   final ValueChanged<MatchRecord> onComplete;
 
@@ -42,8 +40,6 @@ class GameScreen extends StatefulWidget {
     super.key,
     required this.mode,
     this.aiDifficulty = AiDifficulty.medium,
-    required this.soundEnabled,
-    this.onToggleSound,
     required this.onExit,
     required this.onComplete,
   });
@@ -135,23 +131,7 @@ class _GameScreenState extends State<GameScreen>
     bool impact = false,
     bool pointScored = false,
     bool wallBounce = false,
-  }) {
-    if (!widget.soundEnabled) return;
-    try {
-      SystemSound.play(SystemSoundType.click);
-      if (pointScored) {
-        HapticFeedback.heavyImpact();
-      } else if (impact) {
-        HapticFeedback.mediumImpact();
-      } else if (wallBounce) {
-        HapticFeedback.selectionClick();
-      } else {
-        HapticFeedback.lightImpact();
-      }
-    } catch (_) {
-      // Safe fallback on platforms without haptics
-    }
-  }
+  }) {}
 
   void _spawnSparks(
     double x,
@@ -171,9 +151,8 @@ class _GameScreenState extends State<GameScreen>
               : (_random.nextDouble() * math.pi + math.pi / 2));
       final double speed = _random.nextDouble() * 4.5 + 1.8;
       final double life = _random.nextDouble() * 0.35 + 0.25;
-      final Color sparkColor = i.isEven
-          ? color
-          : (i % 3 == 0 ? Colors.white : AppColors.amber);
+      final Color sparkColor =
+          i.isEven ? color : (i % 3 == 0 ? Colors.white : AppColors.amber);
 
       _particles.add(
         _ImpactParticle(
@@ -253,9 +232,8 @@ class _GameScreenState extends State<GameScreen>
         : Duration.zero;
     final String durationStr = MatchRecord.formatDuration(elapsed);
 
-    final String result = widget.mode == GameMode.solo
-        ? '$_score'
-        : '$_topScore–$_bottomScore';
+    final String result =
+        widget.mode == GameMode.solo ? '$_score' : '$_topScore–$_bottomScore';
 
     widget.onComplete(
       MatchRecord(
@@ -631,12 +609,12 @@ class _GameScreenState extends State<GameScreen>
       if (widget.mode == GameMode.duo) {
         if (y < _arenaH / 2) {
           _p1PointerId = event.pointer;
-          _p1 = (x - _basePaddleW / 2)
-              .clamp(18.0, _arenaW - _basePaddleW - 18.0);
+          _p1 =
+              (x - _basePaddleW / 2).clamp(18.0, _arenaW - _basePaddleW - 18.0);
         } else {
           _p2PointerId = event.pointer;
-          _p2 = (x - _basePaddleW / 2)
-              .clamp(18.0, _arenaW - _basePaddleW - 18.0);
+          _p2 =
+              (x - _basePaddleW / 2).clamp(18.0, _arenaW - _basePaddleW - 18.0);
         }
       } else {
         _p2PointerId = event.pointer;
@@ -653,11 +631,11 @@ class _GameScreenState extends State<GameScreen>
     setState(() {
       if (widget.mode == GameMode.duo) {
         if (event.pointer == _p1PointerId) {
-          _p1 = (x - _basePaddleW / 2)
-              .clamp(18.0, _arenaW - _basePaddleW - 18.0);
+          _p1 =
+              (x - _basePaddleW / 2).clamp(18.0, _arenaW - _basePaddleW - 18.0);
         } else if (event.pointer == _p2PointerId) {
-          _p2 = (x - _basePaddleW / 2)
-              .clamp(18.0, _arenaW - _basePaddleW - 18.0);
+          _p2 =
+              (x - _basePaddleW / 2).clamp(18.0, _arenaW - _basePaddleW - 18.0);
         } else {
           // If unmapped, route by zone
           if (event.localPosition.dy < _arenaH / 2) {
@@ -765,12 +743,6 @@ class _GameScreenState extends State<GameScreen>
                       ),
                       child: Stack(
                         children: [
-                          const Positioned.fill(
-                            child: IgnorePointer(
-                              child: CustomPaint(painter: TechnicalGridPainter()),
-                            ),
-                          ),
-
                           // Background "SPEED UP!" flash text
                           if (_speedUpFlashOpacity > 0.01)
                             Positioned.fill(
@@ -920,8 +892,7 @@ class _GameScreenState extends State<GameScreen>
                                       ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xCC0E1322),
-                                        borderRadius:
-                                            BorderRadius.circular(20),
+                                        borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
                                           color: AppColors.blue
                                               .withValues(alpha: 0.5),
@@ -984,7 +955,8 @@ class _GameScreenState extends State<GameScreen>
                                     border: Border.all(
                                       color: _consecutiveHits >= 10
                                           ? AppColors.amber
-                                          : AppColors.red.withValues(alpha: 0.6),
+                                          : AppColors.red
+                                              .withValues(alpha: 0.6),
                                       width: 1.2,
                                     ),
                                     boxShadow: [
@@ -1128,29 +1100,16 @@ class _GameScreenState extends State<GameScreen>
                             painter: _ParticlePainter(particles: _particles),
                           ),
 
-                          // Live ball with tinted dynamic glow
+                          // Ball
                           Positioned(
                             left: _ballX - _ballRadius,
                             top: _ballY - _ballRadius,
                             child: Container(
                               width: _ballRadius * 2,
                               height: _ballRadius * 2,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: Colors.white,
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: _lastPaddleColor,
-                                    blurRadius: 18,
-                                    spreadRadius: 1.5,
-                                  ),
-                                  BoxShadow(
-                                    color: _lastPaddleColor
-                                        .withValues(alpha: 0.5),
-                                    blurRadius: 36,
-                                    spreadRadius: 3,
-                                  ),
-                                ],
                               ),
                             ),
                           ),
@@ -1260,16 +1219,6 @@ class _GameScreenState extends State<GameScreen>
                                   Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      if (widget.onToggleSound != null) ...[
-                                        ArenaIconButton(
-                                          icon: widget.soundEnabled
-                                              ? Icons.volume_up_rounded
-                                              : Icons.volume_off_rounded,
-                                          tooltip: 'Toggle sound',
-                                          onPressed: widget.onToggleSound!,
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
                                       ArenaIconButton(
                                         icon: _paused
                                             ? Icons.play_arrow_rounded

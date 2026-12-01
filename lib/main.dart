@@ -30,21 +30,14 @@ class _DuelBounceAppState extends State<DuelBounceApp> {
   AiDifficulty _aiDifficulty = AiDifficulty.medium;
   late List<MatchRecord> _matches;
   late int _bestScore;
-  late bool _soundEnabled;
 
   @override
   void initState() {
     super.initState();
     _matches = widget.storage.loadMatches();
     _bestScore = widget.storage.loadBestScore();
-    _soundEnabled = widget.storage.loadSoundEnabled();
   }
 
-  Future<void> _toggleSound() async {
-    final bool next = !_soundEnabled;
-    setState(() => _soundEnabled = next);
-    await widget.storage.setSoundEnabled(next);
-  }
 
   Future<void> _recordMatch(MatchRecord match) async {
     if (match.soloNumericScore != null &&
@@ -87,19 +80,15 @@ class _DuelBounceAppState extends State<DuelBounceApp> {
         body: switch (_screen) {
           _Screen.home => HomeScreen(
               bestScore: _bestScore,
-              soundEnabled: _soundEnabled,
               aiDifficulty: _aiDifficulty,
               onDifficultyChanged: (diff) =>
                   setState(() => _aiDifficulty = diff),
-              onToggleSound: _toggleSound,
               onOpenHistory: () => setState(() => _screen = _Screen.history),
               onPlay: _startGame,
             ),
           _Screen.game => GameScreen(
               mode: _activeMode,
               aiDifficulty: _aiDifficulty,
-              soundEnabled: _soundEnabled,
-              onToggleSound: _toggleSound,
               onExit: () => setState(() {
                 _bestScore = widget.storage.loadBestScore();
                 _screen = _Screen.home;

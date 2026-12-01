@@ -49,16 +49,12 @@ void main() {
       expect(parsed.score, '5–3');
     });
 
-    test('persists matches, strictly sorts newest to oldest, tracks best score and sound', () async {
+    test('persists matches, strictly sorts newest to oldest, tracks best score', () async {
       SharedPreferences.setMockInitialValues({});
       final MatchStorageService storage = await MatchStorageService.create();
 
       expect(storage.loadMatches(), isEmpty);
       expect(storage.loadBestScore(), 0);
-      expect(storage.loadSoundEnabled(), isTrue);
-
-      await storage.setSoundEnabled(false);
-      expect(storage.loadSoundEnabled(), isFalse);
 
       await storage.addMatch(
         const MatchRecord(
@@ -152,22 +148,12 @@ void main() {
       await tester.pump();
       expect(find.text('PLAY SOLO'), findsOneWidget);
 
-      // Toggle sound and verify persisted
-      await tester.tap(find.byTooltip('Toggle sound'));
-      await tester.pump();
-      expect(storage.loadSoundEnabled(), isFalse);
-
       // Start Solo mode
       await tester.tap(find.text('PLAY SOLO'));
       await tester.pump();
       expect(find.text('SOLO RUN'), findsOneWidget);
       expect(find.text('TOUCH TO SERVE'), findsOneWidget);
       expect(find.text('SLIDE TO MOVE'), findsOneWidget);
-
-      // Verify in-game quick mute toggle works and persists
-      await tester.tap(find.byTooltip('Toggle sound'));
-      await tester.pump();
-      expect(storage.loadSoundEnabled(), isTrue);
 
       // Back to Home
       await tester.tap(find.byTooltip('Back home'));
