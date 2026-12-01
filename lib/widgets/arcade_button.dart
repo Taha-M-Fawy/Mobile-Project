@@ -11,7 +11,7 @@ class ArcadeButton extends StatelessWidget {
   final String? subtitle;
   final IconData? icon;
 
-  const  ArcadeButton({
+  const ArcadeButton({
     super.key,
     required this.mode,
     required this.onPressed,
@@ -22,8 +22,12 @@ class ArcadeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color color, String defaultTitle, String defaultSub, IconData defaultIcon) =
-        switch (mode) {
+    final (
+      Color color,
+      String defaultTitle,
+      String defaultSub,
+      IconData defaultIcon
+    ) = switch (mode) {
       GameMode.solo => (
           AppColors.red,
           'PLAY SOLO',
